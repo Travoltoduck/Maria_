@@ -35,7 +35,10 @@ async def chat_id(message: Message) -> None:
 
 @router.message(Command("stats"), F.chat.type.in_({"group", "supergroup"}))
 async def statistics(message: Message, session: AsyncSession, settings: Settings) -> None:
-    if settings.admin_chat_id and message.chat.id != settings.admin_chat_id:
+    if not settings.admin_chat_id:
+        await message.answer("Сначала настройте ADMIN_CHAT_ID по команде /id.")
+        return
+    if message.chat.id != settings.admin_chat_id:
         return
     stats = await get_statistics(session)
     if not stats:
@@ -60,7 +63,10 @@ async def source_links(bot: Bot) -> dict[str, str]:
 
 @router.message(Command("links"), F.chat.type.in_({"group", "supergroup"}))
 async def links(message: Message, bot: Bot, settings: Settings) -> None:
-    if settings.admin_chat_id and message.chat.id != settings.admin_chat_id:
+    if not settings.admin_chat_id:
+        await message.answer("Сначала настройте ADMIN_CHAT_ID по команде /id.")
+        return
+    if message.chat.id != settings.admin_chat_id:
         return
     links_by_source = await source_links(bot)
     lines = ["🔗 Ссылки для публикации", ""]
@@ -70,7 +76,10 @@ async def links(message: Message, bot: Bot, settings: Settings) -> None:
 
 @router.message(Command("qr"), F.chat.type.in_({"group", "supergroup"}))
 async def certificate_qr(message: Message, bot: Bot, settings: Settings) -> None:
-    if settings.admin_chat_id and message.chat.id != settings.admin_chat_id:
+    if not settings.admin_chat_id:
+        await message.answer("Сначала настройте ADMIN_CHAT_ID по команде /id.")
+        return
+    if message.chat.id != settings.admin_chat_id:
         return
     url = (await source_links(bot))["certificate"]
     image = qrcode.make(url)
@@ -139,7 +148,7 @@ async def process_visualization(
     try:
         await bot.send_photo(
             application.user_id,
-            photo=file_id,
+            photo=FSInputFile(path),
             caption=(
                 "Ваша визуализация готова 🌿\n\n"
                 "Так может меняться ваше лицо через 10–15 лет, если не заниматься "
