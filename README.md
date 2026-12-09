@@ -40,9 +40,11 @@ python -m bot
 - `https://t.me/testo_maria_bot?start=telegram`
 - `https://t.me/testo_maria_bot?start=certificate`
 
-## Автодеплой
+## CI и автодеплой
 
-Workflow `Deploy` запускается вручную в GitHub Actions. Для него нужны секреты `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` и `DEPLOY_PATH`. На сервере должен быть клон этого репозитория, настроенный `.env`, Docker и Docker Compose.
+Готовые workflow находятся в `deployment/workflows/`. Чтобы активировать их, скопируйте файлы в `.github/workflows/` и отправьте изменения от аккаунта с разрешением `workflow`.
+
+Проверка `CI` запускает Ruff и pytest. Workflow `Deploy` запускается вручную в GitHub Actions. Для него нужны секреты `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` и `DEPLOY_PATH`. На сервере должен быть клон этого репозитория, настроенный `.env`, Docker и Docker Compose.
 
 ## Команды разработки
 
