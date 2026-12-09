@@ -24,6 +24,8 @@ python -m bot
 
 Остановка: `docker compose down`. Данные сохраняются в Docker volume `bot_data`.
 
+Для бесплатного размещения без VPS подготовлен webhook-вариант: [инструкция для PythonAnywhere](deployment/pythonanywhere.md). Он сохраняет базу и фотографии на диске и не требует постоянно запущенного процесса.
+
 ## Проверка прототипа
 
 1. Откройте `@testo_maria_bot` и отправьте `/start instagram`.

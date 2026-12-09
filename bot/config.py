@@ -25,16 +25,24 @@ class Settings(BaseSettings):
     retention_days: int = Field(default=30, ge=1, le=365)
     enable_before_after: bool = False
     privacy_url: str | None = None
+    webhook_url: str | None = None
+    webhook_secret: str | None = None
+    cron_secret: str | None = None
 
     @field_validator("admin_username")
     @classmethod
     def clean_admin_username(cls, value: str) -> str:
         return value.strip().lstrip("@")
 
-    @field_validator("privacy_url", mode="before")
+    @field_validator("privacy_url", "webhook_url", "webhook_secret", "cron_secret", mode="before")
     @classmethod
-    def empty_url_to_none(cls, value: str | None) -> str | None:
+    def empty_string_to_none(cls, value: str | None) -> str | None:
         return value or None
+
+    @field_validator("webhook_url")
+    @classmethod
+    def remove_trailing_slash(cls, value: str | None) -> str | None:
+        return value.rstrip("/") if value else value
 
 
 @lru_cache
