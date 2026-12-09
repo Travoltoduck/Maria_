@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: maria-age-bot
+    runtime: python
+    plan: free
+    buildCommand: python -m pip install -e .
+    startCommand: gunicorn bot.webhook:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.11
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_CHAT_ID
+        sync: false
+      - key: WEBHOOK_URL
+        sync: false
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:////tmp/maria-bot/bot.db
+      - key: STORAGE_DIR
+        value: /tmp/maria-bot/files
+      - key: BEFORE_AFTER_DIR
+        value: /tmp/maria-bot/before_after
+      - key: TIMEZONE
+        value: Europe/Moscow
+      - key: ENABLE_BEFORE_AFTER
+        value: "false"

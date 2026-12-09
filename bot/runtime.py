@@ -1,4 +1,5 @@
 import os
+from copy import copy
 from typing import Any
 
 from aiogram import Bot, Dispatcher
@@ -33,8 +34,8 @@ def create_dispatcher(
     dispatcher = Dispatcher()
     dispatcher["settings"] = settings
     dispatcher.update.middleware(DatabaseMiddleware(session_factory))
-    dispatcher.include_router(admin_router)
-    dispatcher.include_router(user_router)
+    dispatcher.include_router(copy(admin_router))
+    dispatcher.include_router(copy(user_router))
     return dispatcher
 
 

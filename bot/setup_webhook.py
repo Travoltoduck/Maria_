@@ -1,13 +1,14 @@
 import asyncio
 
-from bot.config import get_settings
+from aiogram.types import WebhookInfo
+
+from bot.config import Settings, get_settings
 from bot.runtime import create_bot, prepare_directories, set_bot_commands
 
 
-async def main() -> None:
-    settings = get_settings()
+async def configure_webhook(settings: Settings) -> WebhookInfo:
     if not settings.webhook_url or not settings.webhook_secret:
-        raise RuntimeError("Укажите WEBHOOK_URL и WEBHOOK_SECRET в .env")
+        raise RuntimeError("Укажите WEBHOOK_URL и WEBHOOK_SECRET в настройках")
 
     prepare_directories(settings)
     bot = create_bot(settings)
@@ -18,11 +19,15 @@ async def main() -> None:
             secret_token=settings.webhook_secret,
             drop_pending_updates=False,
         )
-        webhook = await bot.get_webhook_info()
-        print(f"Webhook установлен: {webhook.url}")
-        print(f"Ожидающих обновлений: {webhook.pending_update_count}")
+        return await bot.get_webhook_info()
     finally:
         await bot.session.close()
+
+
+async def main() -> None:
+    webhook = await configure_webhook(get_settings())
+    print(f"Webhook установлен: {webhook.url}")
+    print(f"Ожидающих обновлений: {webhook.pending_update_count}")
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -47,6 +48,26 @@ def test_webhook_requires_secret_and_processes_update(client, monkeypatch, tmp_p
     assert response.status_code == 200
     process_update.assert_awaited_once_with(payload, settings)
     assert settings.webhook_url == "https://example.pythonanywhere.com"
+
+
+def test_setup_webhook_task(client, monkeypatch, tmp_path) -> None:
+    settings = webhook_settings(tmp_path)
+    configure = AsyncMock(
+        return_value=SimpleNamespace(
+            url="https://example.pythonanywhere.com/telegram/webhook",
+            pending_update_count=0,
+        )
+    )
+    monkeypatch.setattr("bot.webhook.get_settings", lambda: settings)
+    monkeypatch.setattr("bot.webhook.configure_webhook", configure)
+
+    assert client.get("/tasks/setup-webhook/wrong").status_code == 403
+    response = client.get("/tasks/setup-webhook/cron-secret")
+
+    assert response.status_code == 200
+    assert response.json["ok"] is True
+    assert response.json["pending_update_count"] == 0
+    configure.assert_awaited_once_with(settings)
 
 
 def test_reminder_task_requires_secret(client, monkeypatch, tmp_path) -> None:
