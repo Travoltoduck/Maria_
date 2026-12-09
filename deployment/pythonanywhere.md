@@ -8,23 +8,18 @@
 
 ## 1. Код и зависимости
 
-Создайте бесплатный Beginner-аккаунт и откройте Bash Console:
+Создайте бесплатный Beginner-аккаунт и откройте Bash Console. Автоматическая подготовка выполняется одной связкой команд:
 
 ```bash
 git clone https://github.com/Travoltoduck/Maria_.git /home/USERNAME/maria-bot
 cd /home/USERNAME/maria-bot
-python3.12 -m pip install --user -e .
-cp .env.example .env
+bash deployment/bootstrap_pythonanywhere.sh
+nano .env
 ```
 
-Сгенерируйте две независимые секретные строки:
+Скрипт установит зависимости, создаст `.env` с правильными абсолютными путями и сгенерирует обе секретные строки. В редакторе замените только `BOT_TOKEN`; остальные значения уже заполнены. Если `.env` существует, скрипт не перезаписывает его.
 
-```bash
-python3.12 -c "import secrets; print(secrets.token_urlsafe(32))"
-python3.12 -c "import secrets; print(secrets.token_urlsafe(32))"
-```
-
-Откройте `.env` в редакторе и заполните:
+Ниже показан итоговый формат файла для ручной проверки:
 
 ```dotenv
 BOT_TOKEN=токен_от_BotFather
@@ -49,7 +44,7 @@ CRON_SECRET=вторая_секретная_строка
 - **Source code:** `/home/USERNAME/maria-bot`
 - **Working directory:** `/home/USERNAME/maria-bot`
 
-Откройте WSGI configuration file, замените его содержимое и подставьте имя аккаунта:
+Откройте WSGI configuration file и замените его содержимое кодом из `deployment/pythonanywhere_wsgi.py`. Подставлять имя аккаунта не нужно:
 
 ```python
 import sys
@@ -57,11 +52,13 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-project = Path("/home/USERNAME/maria-bot")
+project = Path.home() / "maria-bot"
 sys.path.insert(0, str(project))
 load_dotenv(project / ".env")
 
-from bot.webhook import app as application
+from bot import webhook  # noqa: E402
+
+application = webhook.app
 ```
 
 Нажмите **Reload**. Проверка должна отвечать `{"ok": true}`:
